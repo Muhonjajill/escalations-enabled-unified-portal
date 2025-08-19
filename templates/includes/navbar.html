@@ -1,0 +1,62 @@
+{% load static %}
+<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />-->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-MU7sOgmY0o4E6nZtRrNByz1tsO5hSg7G9MlF6nQZk1cM5TzX7f2kdFoyXy9+cK6Y+2vGSnQhxjEcfvS5xJXkQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<link rel="stylesheet" type="text/css" href="{% static 'css/navbar.css' %}">
+
+<div class="top-navbar">
+  <div class="hamburger" id="hamburger">
+    <i class="fas fa-bars"></i>
+  </div>
+
+  <div class="logo">BRITS Helpdesk</div>
+
+  <div class="nav-items" id="navItems">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="navbarSearchInput" placeholder="Search dashboard...">
+    </div>
+
+    <!-- Notification Bell -->
+    <div class="notifications" id="notificationBell">
+      <i class="fas fa-bell"></i>
+      <span class="badge" id="notificationCount" style="display: none;">0</span>
+
+      <!-- Dropdown for escalated tickets -->
+      <div class="dropdown-menu notifications-dropdown" id="notificationsDropdown">
+        <div id="notificationsList">
+          <p class="empty">No escalated tickets</p>
+        </div>
+        <div class="view-all">
+          <a href="{% url 'escalated_tickets_list' %}">View all</a>
+        </div>
+      </div>
+    </div>
+
+    
+
+
+    <div class="user-profile" id="userProfile">
+      <div class="profile-trigger">
+          <img src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}https://placehold.co/40x40{% endif %}" alt="User Avatar">
+        <span>{{ user.get_full_name|default:user.username }}</span>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="dropdown-menu">
+        <a href="{% url 'profile_view' %}">👤 Profile</a>
+        <a href="{% url 'settings' %}">⚙️ Settings</a>
+        <form id="logout-form" method="post" action="{% url 'logout' %}" style="margin: 0;">
+          {% csrf_token %}
+          <button type="submit" class="dropdown-link logout-btn">🚪 Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const profileViewUrl = "{% url 'profile_view' %}";
+
+</script>
+<script src="{% static 'js/files_navbar.js' %}"></script>
