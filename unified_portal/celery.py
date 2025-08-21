@@ -8,6 +8,7 @@ app = Celery("unified_portal")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
+"""
 # --- ADD THIS PART ---
 app.conf.beat_schedule = {
     "auto-escalate-every-5-mins": {
@@ -15,3 +16,4 @@ app.conf.beat_schedule = {
         "schedule": crontab(minute="*/1"),        # every 5 minutes
     },
 }
+"""

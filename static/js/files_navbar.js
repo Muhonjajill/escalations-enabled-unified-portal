@@ -46,57 +46,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Safer URL: ws for http, wss for https
-const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
-const escalationSocket = new WebSocket(`${wsScheme}://${window.location.host}/ws/escalations/`);
-
-function renderEscalations(tickets) {
-  const countEl = document.getElementById("notificationCount");
-  const listEl  = document.getElementById("notificationsList");
-
-  if (!countEl || !listEl) return; // navbar not present on this page
-
-  countEl.textContent = tickets.length;
-  countEl.style.display = tickets.length > 0 ? "inline-block" : "none";
-
-  listEl.innerHTML = "";
-  if (tickets.length === 0) {
-    listEl.innerHTML = `<li class="dropdown-item text-muted">No escalations</li>`;
-    return;
-  }
-
-  tickets.forEach(t => {
-    const div = document.createElement("div");
-    div.classList.add("notification-item");
-    div.innerHTML = `
-      <a class="dropdown-item" href="/tickets/${t.id}/">
-        #${t.id} - ${t.title}<br>
-        <small>${t.priority} | ${t.escalated_at}</small>
-      </a>
-    `;
-    listEl.appendChild(div);
-  });
-}
-
-
-escalationSocket.onmessage = (e) => {
-  const data = JSON.parse(e.data);
-  if (data.tickets) renderEscalations(data.tickets);
-};
-
-escalationSocket.onclose = () => {
-  console.error("WebSocket closed unexpectedly");
-};
-
-// Simple dropdown toggle
-const bell = document.getElementById("notificationBell");
-const menu = document.getElementById("notificationsDropdown");
-if (bell && menu) {
-  bell.addEventListener("click", () => {
-    menu.classList.toggle("show"); // make sure your CSS shows .show
-  });
-}
-
 
 
  

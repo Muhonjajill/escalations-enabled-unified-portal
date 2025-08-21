@@ -376,13 +376,15 @@ def login_view(request):
                 email.attach_alternative(html_content, "text/html")
 
                 # Attach the logo as an inline image using MIMEImage
+                """
                 with open('static/icons/logo.png', 'rb') as logo_file:
                     logo_data = logo_file.read()
                     logo = MIMEImage(logo_data, name='logo.png')
                     logo.add_header('Content-ID', '<logo>')  
 
-                    email.attach(logo) 
-
+                    email.attach(logo) """
+                    
+                print("Generated OTP:", otp)
                 email.send()
                 return JsonResponse({'status': 'otp_sent'})
             else:
@@ -1378,7 +1380,7 @@ def get_escalated_tickets(request):
 
 def escalated_tickets_page(request):
     tickets = Ticket.objects.filter(is_escalated=True).order_by('-escalated_at')
-    return render(request, "tickets/escalated_list.html", {"tickets": tickets})
+    return render(request, "core/helpdesk/escalated_list.html", {"tickets": tickets})
 
 
 

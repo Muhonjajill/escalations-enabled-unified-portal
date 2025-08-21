@@ -69,17 +69,26 @@ ESCALATION_FLOW = {
 def escalate_ticket(ticket):
     from core.models import EscalationHistory
     from .escalation_rules import send_escalation_email
-    current_level = ticket.current_escalation_level or 'Tier 1'
-    next_level = ESCALATION_FLOW.get(current_level)
-    if not next_level:
-        return  # Already at max escalation
 
+    # Get the current escalation level, default to 'Tier 1'
+    current_level = ticket.current_escalation_level or 'Tier 1'
+
+    # Get the next escalation level based on the current level
+    next_level = ESCALATION_FLOW.get(current_level)
+
+    # If no next level is found, we can't escalate further
+    if not next_level:
+        print(f"Ticket {ticket.id} is already at the highest escalation level: {current_level}")
+        return  # Stop here if we can't escalate further
+
+    # Now print after assigning next_level
+    print(f"Escalating Ticket {ticket.id} from {current_level} to {next_level}")
+
+    # Proceed with the escalation
     ticket.current_escalation_level = next_level
     ticket.is_escalated = True
     ticket.escalated_at = timezone.now()
-    #ticket.status = 'escalated'
     ticket.save()
-
 
     # Send WebSocket notification
     channel_layer = get_channel_layer()
@@ -96,6 +105,7 @@ def escalate_ticket(ticket):
         }
     )
 
+    # Log escalation history
     EscalationHistory.objects.create(
         ticket=ticket,
         escalated_by=None,  # System triggered
@@ -103,6 +113,8 @@ def escalate_ticket(ticket):
         to_level=next_level,
         note=f"Auto-escalated due to time threshold for priority '{ticket.priority}'."
     )
+
+    # Send escalation email
     send_escalation_email(ticket, next_level)
 
 
